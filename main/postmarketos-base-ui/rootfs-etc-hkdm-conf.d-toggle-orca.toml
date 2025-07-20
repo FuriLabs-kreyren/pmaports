@@ -1,0 +1,5 @@
+[[events]]
+name = "toggle-orca"
+key_state = "released"
+keys = ["KEY_VOLUMEUP", "KEY_VOLUMEDOWN"]
+command = "/usr/libexec/toggle-orca.sh"
