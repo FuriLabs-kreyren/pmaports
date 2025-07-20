@@ -21,3 +21,6 @@ enable xfconfd.service
 
 # phosh
 enable cellbroadcastd.service
+
+# a11y
+enable speech-dispatcher.socket
