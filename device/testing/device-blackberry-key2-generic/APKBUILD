@@ -1,0 +1,93 @@
+# Maintainer Paul Sajna <hello@paulsajna.com>
+
+pkgname=device-blackberry-key2-generic
+pkgdesc="BlackBerry KEY2"
+pkgver=1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	systemd-boot
+	linux-postmarketos-qcom-sdm660
+	mkbootimg
+	postmarketos-base
+	soc-qcom-sdm660
+	soc-qcom-sdm660-rproc
+	msm-firmware-loader
+	firmware-blackberry-key2-generic
+	postmarketos-base
+	kbd
+	kbd-bkeymaps
+	xkeyboard-config
+"
+makedepends="
+	devicepkg-dev
+	kbd
+	kbd-bkeymaps
+"
+
+subpackages="
+	$pkgname-sway
+	$pkgname-x11
+"
+
+source="
+	deviceinfo
+	modules-initfs
+	keypad.conf
+	keymaps/key2_us.map
+	40-xkb.conf
+	10-initfs-keymap.sh
+	10-initfs-keymap.files
+	etc-sway-config.d-key2.conf
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+	# Keymap
+	cd "$srcdir"
+	mkdir keymaps
+	for i in ../keymaps/*.map; do
+		loadkeys -b $i > keymaps/"${i%.*}.bmap"
+		gzip keymaps/"${i%.*}.bmap"
+	done
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+	# Keymap
+	install -D -m644 "$srcdir"/keymaps/key2_us.bmap.gz \
+		"$pkgdir"/usr/share/bkeymaps/us/key2_us.bmap.gz
+	install -Dm644 "$srcdir"/10-initfs-keymap.files \
+		"$pkgdir"/usr/share/mkinitfs/files/10-initfs-keymap.files
+	install -Dm644 "$srcdir"/10-initfs-keymap.sh \
+		"$pkgdir"/usr/share/mkinitfs/hooks/10-initfs-keymap.sh
+	install -Dm644 "$srcdir"/keypad.conf \
+		"$pkgdir"/etc/modules-load.d/keypad.conf
+}
+
+sway() {
+	install_if="$pkgname=$pkgver-r$pkgrel postmarketos-ui-sway"
+	install -D -m644 "$srcdir"/etc-sway-config.d-key2.conf \
+		"$subpkgdir"/etc/sway/config.d/key2.conf
+}
+
+x11() {
+	install_if="$pkgname=$pkgver-r$pkgrel xorg-server"
+	install -D -m644 "$srcdir"/40-xkb.conf \
+		"$subpkgdir"/etc/X11/xorg.conf.d/40-xkb.conf
+}
+
+
+sha512sums="
+042a6a4d989d5feb0ebd97d290ed59d4b89dee4f02e829ec1b06d479488e722e6a41b72aa8b04d156422c214a64022f532698d3dc78149f3a73893ff6cbe708e  deviceinfo
+244272be463cb5c5da7c62e6f34e11bd6b1441be2e699e11b8986c2f085f14c0042c32bc22bb6de0d2b4ee0faa8e73ddf509258700ce68edeafec49c293ce235  modules-initfs
+eadabfc07e465ce7acdd11428fb86b7c8dc5210779c7511b3e6dbe325332a1402f847392401172940cf23c4aab670629e47c6b67dbd76c8cdba9495cd9000ddb  keypad.conf
+b48770ae8e84e678b7d51044db0bbdf306e26b03560edd2b3bb1e4eb4b110f9cac354f04eb889ed1e1f5a02b3293a76ef680604f521e366f4932e9bf8a217839  key2_us.map
+e22bcf5893eb93d0bf73517a59f5e5ce3913eb260a61ed7b2c5ff0d9f90423eee6ad669c2fdfca796981324f4282db4ea8a42b7e053774144e4d1b69b73749c3  40-xkb.conf
+f7aa1d82deb0d93e909024caad356e9634856347c78e14ed265296990aac33598bb48c766841ec4e340f9426dd5af53c14870429eaa6c2936e82d64542ee0962  10-initfs-keymap.sh
+b3f041e5f8b078f2821b054619d8d60052277b4147482c44dfec49854f0944a9dfd0c0b76da3e1177aa53c69a06d5739722253d448197883c9ea2cdb90cdb25e  10-initfs-keymap.files
+5bf8b7d996538625de41d3876da41cdd8bf31b0640f2187ef9d288efd6f5941d81521bfa78d4ffa7362ca8b9737ddb420add9bb62618d4dbad2fb87a9b208381  etc-sway-config.d-key2.conf
+"
