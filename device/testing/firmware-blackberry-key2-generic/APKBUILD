@@ -1,0 +1,23 @@
+pkgname=firmware-blackberry-key2-generic
+pkgver=1
+pkgrel=0
+pkgdesc="Firmware for BlackBerry KEY2 and KEY2 LE"
+url="https://gitlab.com/sajattack/linux-firmware-ath10k-blackberry"
+arch="aarch64"
+license="proprietary"
+options="!check !strip !archcheck !tracedeps pmb:cross-native"
+builddir="$srcdir/"
+
+# Sources
+_repo=linux-firmware-ath10k-blackberry
+_commit="30933124cb10d02f72f4d7127d714780cbeb5c61"
+source="$_repo-$_commit.tar.gz::$url/-/archive/$_commit/$_repo-$_commit.tar.gz"
+
+package() {
+	install -D -m644 $_repo-$_commit/board-2.bin "$pkgdir"/lib/firmware/postmarketos/ath10k/WCN3990/hw1.0/board-2.bin
+	install -D -m644 $_repo-$_commit/firmware-5.bin "$pkgdir"/lib/firmware/postmarketos/ath10k/WCN3990/hw1.0/firmware-5.bin
+}
+
+sha512sums="
+798c81e15c8acd999c4897c1595f9ecfaf20983d266b7baebfe96d7e412d6c27ce809c16b94758c74a4f00ba5558c7d3968ce15127d06dd7a155ad5d63a5021f  linux-firmware-ath10k-blackberry-30933124cb10d02f72f4d7127d714780cbeb5c61.tar.gz
+"
