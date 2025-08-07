@@ -1,6 +1,6 @@
 
 pkgname=linux-postmarketos-gs101
-pkgver=6.16_rc6
+pkgver=6.17_rc0
 pkgrel=0
 pkgdesc="Google gs101 mainline kernel"
 arch="aarch64"
@@ -25,7 +25,7 @@ makedepends="
 "
 
 # Source
-_commit="fdb2bd96ffeb2bfdbfe943f9df5fa67760a75271"
+_commit="4164e148ce4bbdd986eaf73f75198e5c67d6bd52"
 _config="config-$_flavor.$arch"
 source="
 	$pkgname-$_commit.tar.gz::https://github.com/gs101-mainline/linux/archive/$_commit.tar.gz
@@ -64,6 +64,6 @@ package() {
 }
 
 sha512sums="
-6c1b8818f5b965a80634f4475d168e5b964b254e2950740d29744b84151e1748352ea9e3721227417229820bd360a56e4eb2560976bfec83aed8904c92cd1e56  linux-postmarketos-gs101-fdb2bd96ffeb2bfdbfe943f9df5fa67760a75271.tar.gz
-7447d99af5b784402fcbc7ef60fbf8fdc5d194dd9426e239122c673006902f3b35a4ae0d3f73e9b62a402d12c0e2a861f1b760aad083312303075cc2d5837af2  config-postmarketos-gs101.aarch64
+de7e6d17f5fb23a089b0951d20ab0cd3f1c633d58358dded243c34f967efeb3d072f7fccb6ea667b892832b95c4c2bc3a104dd972e2eb87d9a9084863d9aeae7  linux-postmarketos-gs101-4164e148ce4bbdd986eaf73f75198e5c67d6bd52.tar.gz
+cd6c59625b1680285ed44af07f6effca25d3bb03308586480d4acc90f1172793a3675669ab0a694575c8ca36dc786f8be893f2a1cf582a561ed3cb1789fb0d4e  config-postmarketos-gs101.aarch64
 "
