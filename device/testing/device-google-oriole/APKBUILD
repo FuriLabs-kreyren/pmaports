@@ -1,4 +1,5 @@
-# Reference: <https://postmarketos.org/devicepkg>
+# Maintainer: Ingo Reitz <9l@9lo.re>
+
 pkgname=device-google-oriole
 pkgdesc="Google Pixel 6"
 pkgver=1

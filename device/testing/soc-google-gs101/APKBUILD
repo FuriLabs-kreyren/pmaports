@@ -1,3 +1,5 @@
+# Maintainer: Ingo Reitz <9l@9lo.re>
+
 pkgname=soc-google-gs101
 pkgver=1
 pkgrel=0

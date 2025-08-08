@@ -1,3 +1,4 @@
+# Maintainer: Ingo Reitz <9l@9lo.re>
 
 pkgname=linux-postmarketos-gs101
 pkgver=6.17_rc0
