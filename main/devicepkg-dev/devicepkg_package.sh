@@ -51,5 +51,5 @@ fi
 
 if [ -f "$srcdir/modprobe.conf" ]; then
 	install -Dm644 "$srcdir/modprobe.conf" \
-		"$pkgdir/etc/modprobe.d/$pkgname.conf"
+		"$pkgdir/usr/lib/modprobe.d/$pkgname.conf"
 fi
