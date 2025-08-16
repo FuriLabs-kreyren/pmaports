@@ -46,7 +46,7 @@ fi
 
 if [ -f "$srcdir/modules-load.conf" ]; then
 	install -Dm644 "$srcdir/modules-load.conf" \
-		"$pkgdir/etc/modules-load.d/00-$pkgname.conf"
+		"$pkgdir/lib/modules-load.d/00-$pkgname.conf"
 fi
 
 if [ -f "$srcdir/modprobe.conf" ]; then
