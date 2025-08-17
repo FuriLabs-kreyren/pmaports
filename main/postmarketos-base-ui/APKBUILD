@@ -1,7 +1,7 @@
 # Maintainer: Clayton Craft <clayton@craftyguy.net>
 pkgname=postmarketos-base-ui
-pkgver=41
-pkgrel=1
+pkgver=42
+pkgrel=0
 pkgdesc="Meta package for minimal postmarketOS UI base"
 url="https://postmarketos.org"
 arch="noarch"
@@ -24,6 +24,11 @@ depends="
 	xdg-utils
 	"
 subpackages="
+	$pkgname-accessibility-full:_accessibility_full
+	$pkgname-accessibility-graphical:_accessibility_graphical
+	$pkgname-accessibility-none:_accessibility_none
+	$pkgname-accessibility-tty-openrc:_accessibility_tty_openrc
+	$pkgname-accessibility-tty:_accessibility_tty
 	$pkgname-audio
 	$pkgname-audio-pipewire:audio_pipewire
 	$pkgname-audio-pulseaudio:audio_pulseaudio
@@ -55,6 +60,7 @@ replaces_priority=100  # leave plenty for alpine
 
 # See MR 4744, MR 5352 and MR 5540 for the rationale of the font configuration
 _pmb_recommends="
+	$pkgname-accessibility
 	font-droid
 	font-droid-nonlatin
 	font-twemoji
@@ -64,6 +70,7 @@ _pmb_recommends="
 _source644="
 	etc/chrony/chrony.conf
 	etc/elogind/logind.conf
+	etc/hkdm/conf.d/toggle-orca.toml
 	etc/conf.d/bluetooth
 	etc/conf.d/openrc-settingsd
 	etc/conf.d/tinydm
@@ -90,6 +97,7 @@ _source755="
 	etc/tinydm.d/env-wayland.d/50-sdl-wayland.sh
 	usr/lib/NetworkManager/dispatcher.d/50-dns-filter.sh
 	usr/lib/NetworkManager/dispatcher.d/50-tethering.sh
+	usr/libexec/toggle-orca.sh
 	etc/profile.d/qt-mobile-controls.sh
 	etc/profile.d/qt-wayland.sh
 	"
@@ -103,12 +111,15 @@ flatpath() {
 }
 source="$(flatpath $_source644 $_source600 $_source755)"
 
-_pmb_select="postmarketos-base-ui-wifi"
+_pmb_select="
+	postmarketos-base-ui-accessibility
+	postmarketos-base-ui-wifi
+	"
 package() {
 	# wifi, audio and init backends are provided by a subpackage in this
 	# APKBUILD and it won't exist when this is evaluated at the top level.
 	# It's moved into this function to work around it.
-	depends="$depends $pkgname-wifi"
+	depends="$depends $pkgname-accessibility $pkgname-wifi"
 
 	local i
 	for i in $_source644; do
@@ -299,9 +310,61 @@ flatpak() {
 	amove usr/share/flatpak/remotes.d/flathub.flatpakrepo
 }
 
+_accessibility_full() {
+	pkgdesc="Install all accessibility tools. (May not work with all UIs.)"
+	depends="brltty espeakup orca speech-dispatcher"
+	provides="postmarketos-base-ui-accessibility=$pkgver-r$pkgrel"
+	provider_priority=100
+
+	mkdir -p "$subpkgdir"/etc/hkdm/conf.d
+	cp "$srcdir"/rootfs-etc-hkdm-conf.d-toggle-orca.toml \
+		"$subpkgdir"/etc/hkdm/conf.d/toggle-orca.toml
+	mkdir -p "$subpkgdir"/usr/libexec
+	cp "$srcdir"/rootfs-usr-libexec-toggle-orca.sh \
+		"$subpkgdir"/usr/libexec/toggle-orca.sh
+	chmod 755 "$subpkgdir"/usr/libexec/toggle-orca.sh
+
+}
+
+_accessibility_graphical() {
+	pkgdesc="Install accessibility tools for graphical environments only. (May not work with all UIs.)"
+	depends="orca speech-dispatcher"
+	provides="postmarketos-base-ui-accessibility=$pkgver-r$pkgrel"
+	provider_priority=90
+
+	amove etc/hkdm/conf.d/toggle-orca.toml
+	amove usr/libexec/toggle-orca.sh
+}
+
+_accessibility_none() {
+	pkgdesc="Do not install accessibility tools."
+	provides="postmarketos-base-ui-accessibility=$pkgver-r$pkgrel"
+	provider_priority=10
+
+	mkdir -p "$subpkgdir"
+}
+
+_accessibility_tty() {
+	pkgdesc="Install accessibility tools for tty / console environments only."
+	depends="brltty espeakup speech-dispatcher"
+	provides="postmarketos-base-ui-accessibility=$pkgver-r$pkgrel"
+	provider_priority=80
+
+	mkdir -p "$subpkgdir"
+}
+
+_accessibility_tty_openrc() {
+	install_if="$pkgname-openrc=$pkgver-r$pkgrel $pkgname-accessibility"
+	depends="openrc"
+	install="$subpkgname.post-install"
+
+	mkdir -p "$subpkgdir"
+}
+
 sha512sums="
 187baa4a2b77e1e97a13536553ef2e1f64c3968f07ab2a372b550e4eee10a801a3b9797766d0d9f566148230335f3d4d150cd335bc40050322313a195874d608  rootfs-etc-chrony-chrony.conf
 8d2c54fe3ca62c62f8337fb6be28479d0e02ea63f32abae81907f2768631e65c9e17485f8bc0854a013377f729b06dd1873e2b75f86f657ece866d00aecbbdb4  rootfs-etc-elogind-logind.conf
+af3f21b5a745e940122a83f3d0999901ae188d5d170cc8e98f64d06d760e59a506dee1b6f7eefefaf1e7c9461f5499488b2d71611f491e84ca1331d8724e4d4f  rootfs-etc-hkdm-conf.d-toggle-orca.toml
 b841282b96110ec59a7aa539db0737327b09549d55c78dc4b2c3b28b4a6ad1facf015b3175cb6d3a38f13e47aa6314ef3dc1514a4e60dd653a97409ec54ba706  rootfs-etc-conf.d-bluetooth
 49fb494b659fe0149a93eafe109609acce6a470bb8acea160638d07e0e4b11af2544f34549d5ef2deb2914a7ef13d0d470b04ad62981f14f96999af02a5f24cf  rootfs-etc-conf.d-openrc-settingsd
 44e4283c6f77de83915977dd3bc2d8e2d96b3ed6cc68d3cc156304359ae649b5a8b0bac843e517ec6faa2066dd43ba85e313899b1eda04862f864fb9eb508aa0  rootfs-etc-conf.d-tinydm
@@ -324,6 +387,7 @@ d4b4c4fed2dee7266f6a87ae266691377593014943e2953e4cd87a59f3110f25bfb5f3f866cc8435
 ecaa57d033a119a53a6574c27636b7c89d659d75ea48a973a6a4ff6f90e5d07202529fd489bfc9dfc7430f5b60f40612f6d5c06f7fab47e681b0a3112a874058  rootfs-etc-tinydm.d-env-wayland.d-50-sdl-wayland.sh
 36e0037f6d26a99db7b47831263be610d594e2c1c4a8ee7f6fc8b41092f501d3064d80b80ddf6a82b616bd2da09aa4da896074ad9f7fd53aba7e397da4190d22  rootfs-usr-lib-NetworkManager-dispatcher.d-50-dns-filter.sh
 802c8ca1603c6bc536f83ea7158f9fb9cf0dd94c59cadab9d059c738ca6bc5c1deb1c982996efd3b1909d01592e5a3e32f005c043e203a83361d3c64994b713b  rootfs-usr-lib-NetworkManager-dispatcher.d-50-tethering.sh
+48c0802bab93736634176d9433c69144f187d63e308f8a821f762297a1b0ac59441dbe274d363a5a10be349cacc2d3a23ca7ef2da1c77663d7be3dd68e4a55b0  rootfs-usr-libexec-toggle-orca.sh
 bf8db527c49fa724e640a90269ba2648a2555f5867b2adbfbd88d1f685261f757339757c09ee08f590c76de4bd3d0c73a47dea9bd340644dd4707e76152cefd1  rootfs-etc-profile.d-qt-mobile-controls.sh
 6e193eca3961a78d47b4656892eae34d019d9317a255a201f5ea61e3300caff04c526a27cd98d0edc072b36e3eaf3a1768f4cd27c5e2be8b19c167d535c820a6  rootfs-etc-profile.d-qt-wayland.sh
 "
