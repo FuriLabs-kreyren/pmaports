@@ -1,0 +1,53 @@
+pkgname=u-boot-pixel3xl
+pkgver=2025.10_rc3
+pkgrel=0
+pkgdesc="U-Boot bootloader for the Pixel 3 XL with FIT settings"
+url="https://source.denx.de/u-boot"
+arch="aarch64"
+license="GPL-2.0-or-later OFL-1.1 BSD-2-Clause BSD-3-Clause eCos-2.0 IBM-pibs
+	ISC LGPL-2.0-only LGPL-2.1-only X11"
+makedepends="
+	bc
+	bison
+	dtc
+	flex
+	gawk
+	gnutls-dev
+	linux-headers
+	ncurses-dev
+	openssl-dev
+	py3-elftools
+	py3-setuptools
+	python3-dev
+	swig
+	util-linux-dev
+	"
+options="!archcheck !check !strip"
+source="
+	https://ftp.denx.de/pub/u-boot/u-boot-${pkgver//_/-}.tar.bz2
+	0001-configs-Add-pixel3_defconfig-for-Pixel-3-3-XL.patch
+	0001-mod-boot-from-the-FIT-image-if-EFI-fails.patch
+	0001-wip-introduce-crosshatch-and-blueline-DTS-files-not-.patch
+	"
+
+builddir="$srcdir"/u-boot-${pkgver//_/-}
+
+build() {
+	# disable default sdm845-db845c and Linux kernel device-trees
+	echo -e "\nCONFIG_DEFAULT_DEVICE_TREE=""\n# CONFIG_OF_UPSTREAM is not set" >> board/qualcomm/qcom-phone.config
+	make HOSTCC=gcc ARCH=arm pixel3_defconfig qcom-phone.config
+	# enforce DEVICE_TREE until we get upstreamed
+	make DEVICE_TREE=sdm845-google-crosshatch
+}
+
+package() {
+	install -D -m644 $builddir/"u-boot.bin" \
+		"$pkgdir/usr/share/u-boot/pixel3xl/u-boot.bin"
+}
+
+sha512sums="
+d3c9d72a559e9b28b6647e93fe1eda99249b20785fed17fb139560a5d97cb1128c51e90eda8e7b34e190932e3dbf5c135deeb1c58f7e3ae1c54716e68ad886df  u-boot-2025.10-rc3.tar.bz2
+ef3af710a83fc059eda572d6cec88cb8fdce2c1ac05c1c9bd37f8a5e8e296bf73ea29fe10b6c56694e262e462b97f0a3b9de79fbf9bcf1de3d3fd41512620c56  0001-configs-Add-pixel3_defconfig-for-Pixel-3-3-XL.patch
+5252de7478bc26378e617f95977154f057b27d0c9e86d2cb8e4f77b68be9e9bc1ae1ee5b845d3ff8ee90ea2a262574ef1a715d2d25b24e4c93f4cac4970d4e85  0001-mod-boot-from-the-FIT-image-if-EFI-fails.patch
+a6c29a90865363e790e0199bc9592e499765164d265bc62e295193c0f1a929d809b07e1ed666cd87701e10020a59d89969e35e71d60364980908ac14f2a24c91  0001-wip-introduce-crosshatch-and-blueline-DTS-files-not-.patch
+"
