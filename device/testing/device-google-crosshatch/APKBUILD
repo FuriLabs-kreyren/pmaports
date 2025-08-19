@@ -1,20 +1,35 @@
 # Reference: <https://postmarketos.org/devicepkg>
 pkgname=device-google-crosshatch
 pkgdesc="Google Pixel 3 XL"
-pkgver=2
+pkgver=3
 pkgrel=0
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
 depends="
-	firmware-google-crosshatch-mainline-dtbo
-	linux-google-crosshatch-mainline
+	alsa-ucm-conf-sdm845
+	dtc
+	hexagonfs-firmware-loader
+	hexagonrpcd>=0.3.2-r3
+	firmware-google-blueline
+	linux-postmarketos-qcom-sdm845
 	mkbootimg
+	msm-firmware-loader
 	postmarketos-base
+	soc-qcom
+	soc-qcom-modem
+	u-boot-pixel3xl
+	u-boot-tools
+	unl0kr-fbforcerefresh
+	"
+makedepends="devicepkg-dev dtc"
+source="
+	boot_image.its
+	deviceinfo
+	modules-initfs
+	payload_mock.dts
 "
-makedepends="devicepkg-dev"
-source="deviceinfo"
 
 build() {
 	devicepkg_build $startdir $pkgname
@@ -22,8 +37,20 @@ build() {
 
 package() {
 	devicepkg_package $startdir $pkgname
+	mkdir -p "$pkgdir"/usr/share/u-boot/pixel3xl/
+	mkdir "$builddir"
+	payload_mock_dtb="$builddir/payload_mock.dtb"
+	dtc -I dts -O dtb -o "$payload_mock_dtb" "$srcdir/payload_mock.dts"
+	install -D -m644 "$payload_mock_dtb" \
+		"$pkgdir"/usr/share/u-boot/pixel3xl/payload_mock.dtb
+	install -D -m644 "$srcdir/"*.its \
+		"$pkgdir"/usr/share/u-boot/pixel3xl/
 }
 
+
 sha512sums="
-1e4c036e5b6303fecfea6cd8ec05e1666c09b5beb1cadf920aae0eacf35e44b3259b78da68522a3afa6da9d56cae19aba5f8caf17107f5a3378c1ba760bab59f  deviceinfo
+b5ffeb637468926cc092bf42a9d73c936e9326f6c699e8b7fd9d3c0cc738cf4c938afad6083a8252f0dc6ff5d6aefa02555df6b59787f9dbb61803ab046cd14a  boot_image.its
+d2c72708188004bb9a9323a0fbd78e392aea07d4ad67db35f519660d75ac58dbd39d06d188bf14a3b4882571ffad3307ef5a2668b93215555cad713e11539ac2  deviceinfo
+16a8ae7e51bbc310510484734d9f71181d620a521b6622ff9dc03fa9906b4e6481317cbfa1f20168e7661d68d558c7ad38cd8cbb1642dfa6aab02b1b008876f0  modules-initfs
+ba782c324c14cf0947c752b51a607ae1b08def885b0cf0afe89d1fcade3491ab2f547551eb08bd8074f608dac46bdcdf75c5c633bd7a15e6eb63a10f30994c82  payload_mock.dts
 "
