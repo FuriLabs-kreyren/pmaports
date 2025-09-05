@@ -54,6 +54,7 @@ EXT4_FS = true
 KINETO_GAN = false
 PFT = false
 SEC_RESTRICT_ROOTING = false
+SYN_COOKIES = true
 SYSVIPC = true
 TMPFS_POSIX_ACL = true
 USE_VFB = false
