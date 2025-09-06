@@ -1,7 +1,7 @@
 pkgname=firmware-samsung-coreprimeve3g
 pkgdesc="Firmware for Samsung Galaxy Tab E 9.6"
 pkgver=0
-pkgrel=1
+pkgrel=0
 url="https://github.com/diepquynh/android_vendor_samsung_coreprimeve3g"
 subpackages="$pkgname-wifi"
 arch="armv7"
