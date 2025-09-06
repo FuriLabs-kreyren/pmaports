@@ -1,0 +1,21 @@
+diff --git a/tools/include/tools/be_byteshift.h b/tools/include/tools/be_byteshift.h
+index abcdef1..1234567 100644
+--- a/tools/include/tools/be_byteshift.h
++++ b/tools/include/tools/be_byteshift.h
+@@ -1,7 +1,15 @@
+-#include <linux/types.h>
++#if defined(__KERNEL__)
++# include <linux/types.h>
++#else
++# include <stdint.h>
++# ifndef __BE_BYTESHIFT_TYPES
++typedef uint16_t __be16;
++typedef uint32_t __be32;
++typedef uint64_t __be64;
++# define __BE_BYTESHIFT_TYPES
++# endif
++#endif
+ 
+ static inline __be16 __cpu_to_be16(uint16_t x)
+ {
+
