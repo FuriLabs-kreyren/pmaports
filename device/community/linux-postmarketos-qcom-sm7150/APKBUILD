@@ -4,7 +4,7 @@
 
 _flavor="postmarketos-qcom-sm7150"
 pkgname=linux-$_flavor
-pkgver=6.15.0_rc2
+pkgver=6.17.0_rc2
 pkgrel=0
 pkgdesc="Mainline Kernel fork for SM7150 devices"
 arch="aarch64"
@@ -42,10 +42,6 @@ package() {
 		# ZBOOT EFI decompressor for EFI booting
 		install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz.efi" \
 			"$pkgdir/boot/linux.efi"
-
-		# Old GZIP'd kernel image for boot.img compatibility
-		install -Dm644 "$builddir/arch/$_carch/boot/vmlinuz" \
-			"$pkgdir/boot/vmlinuz"
 	else
 		echo "WARNING: CONFIG_ZBOOT not enabled!"
 		install -Dm644 "$builddir/arch/$_carch/boot/Image.gz" \
@@ -71,6 +67,6 @@ package() {
 
 
 sha512sums="
-ddb65acb95da6e26a21e3e08a8613fd8af9c5bce33f8f18ff933f75460c3c51d58f18dba431f037e56902f75c7174dcff03923225641db246a0c3b1643855e5f  linux-postmarketos-qcom-sm7150-v6.15.0_rc2.tar.gz
-5b5aa50a301a4542eb0fbee94edfcc1c1120d6b39a50ec74ecae5f37ac86d8f5228d780c920c5cf26e72d909485073624d604f0e3909b87f6c7c32eaba7362a0  config-postmarketos-qcom-sm7150.aarch64
+3a1f0f7d1c82ed50e93baac3c671e8ea2becd2860e89dd8672edaff958accfcc0be1a1aba88154d621a8351920cca412a9c512361e136af35cdf382c756890c6  linux-postmarketos-qcom-sm7150-v6.17.0_rc2.tar.gz
+be9a299c9361d97e0fe5f994e6267cedf00f83211617ddc394065a3d8a640b5505c4f0be39b418e25edc9629a60ea3abbe8dff33286cb452aa9962dc1543b81a  config-postmarketos-qcom-sm7150.aarch64
 "
