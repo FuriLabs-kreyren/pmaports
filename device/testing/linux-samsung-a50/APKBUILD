@@ -1,0 +1,72 @@
+# Reference: <https://postmarketos.org/vendorkernel>
+# Kernel config based on: arch/arm64/configs/exynos9610-a50_core_defconfig
+
+pkgname=linux-samsung-a50
+pkgver=4.14.194
+pkgrel=0
+pkgdesc="Samsung Galaxy A50 kernel fork"
+arch="aarch64"
+_carch="arm64"
+_flavor="samsung-a50"
+url="https://kernel.org"
+license="GPL-2.0-only"
+options="!strip !check !tracedeps pmb:cross-native"
+makedepends="
+	bash
+	bc
+	bison
+	devicepkg-dev
+	findutils
+	flex
+	openssl-dev
+	perl
+	linux-headers
+	lld
+	llvm
+	python3
+"
+
+# Sources
+_kernel_repo="android_kernel_samsung_exynos9610_mint"
+_kernel_repo_commit="7f72a8b689677562f028d78b2e91bd79277a0aba"
+_kernel_archive_url="https://github.com/FreshROMs/$_kernel_repo/archive/$_kernel_repo_commit.tar.gz"
+
+_ksu_repo_commit="32548de0179fb1b075c87f5ff19751ea6db12f25"
+_ksu_archive_url="https://github.com/rsuntk/KernelSU/archive/$_ksu_repo_commit.tar.gz"
+
+_config="config-$_flavor.$arch"
+
+source="
+	$pkgname-$_kernel_repo_commit.tar.gz::$_kernel_archive_url
+	KernelSU-$_ksu_repo_commit.tar.gz::$_ksu_archive_url
+	$_config
+	fix-check-lxdialog.patch
+"
+builddir="$srcdir/$_kernel_repo-$_kernel_repo_commit"
+_outdir="out"
+
+prepare() {
+	rmdir KernelSU
+	mv ../KernelSU-$_ksu_repo_commit KernelSU
+
+	default_prepare
+	REPLACE_GCCH=0 . downstreamkernel_prepare
+}
+
+build() {
+	unset LDFLAGS
+	make O="$_outdir" ARCH="$_carch" CC="${CC:-gcc}" \
+		KBUILD_BUILD_VERSION="$((pkgrel + 1 ))-postmarketOS"
+}
+
+package() {
+	downstreamkernel_package "$builddir" "$pkgdir" "$_carch" \
+		"$_flavor" "$_outdir"
+}
+
+sha512sums="
+a8937404ae7547c7a4b623f77f44a08390749c0d527c783bb7f99758dbfc204b7fe95df1d7b5c3f52bd0febf84fc8fcb28196574436cbd131d476ea707ffdf22  linux-samsung-a50-7f72a8b689677562f028d78b2e91bd79277a0aba.tar.gz
+4eedd6da1d31ddd77e6329c12ec0e817c0b2c4e78692a57becc552e7962ed4c83b4044060b709267f7c19183b4c74603e397d4d9d9bab2c57dd8db99c437fe1e  KernelSU-32548de0179fb1b075c87f5ff19751ea6db12f25.tar.gz
+eea9e98299a4cf26af5b6dbe962098f94704a9e9017bbb8499a3a7685cc07626e7fb609a86d694725150b6015892d8768f948e1d633027686560b6296f22aa2d  config-samsung-a50.aarch64
+182be3c596b9cc267ac108d7cf03fc8c328ccc6b36770800e4dcedea8d1bb65e3f5eacf590c2948f58b1418cc60a1670ba77dde8c259e428d158c31b6e1dbaf5  fix-check-lxdialog.patch
+"
