@@ -1,5 +1,4 @@
-# Maintainer: Ingo Reitz <9l@9lo.re>
-
+maintainer="Ingo Reitz <9l@9lo.re>"
 pkgname=device-google-bluejay
 pkgdesc="Google Pixel 6a"
 pkgver=1
