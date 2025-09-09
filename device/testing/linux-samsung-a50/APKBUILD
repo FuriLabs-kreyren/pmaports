@@ -41,6 +41,7 @@ source="
 	KernelSU-$_ksu_repo_commit.tar.gz::$_ksu_archive_url
 	$_config
 	fix-check-lxdialog.patch
+	lz4_missing_label.patch
 "
 builddir="$srcdir/$_kernel_repo-$_kernel_repo_commit"
 _outdir="out"
@@ -77,4 +78,5 @@ a8937404ae7547c7a4b623f77f44a08390749c0d527c783bb7f99758dbfc204b7fe95df1d7b5c3f5
 4eedd6da1d31ddd77e6329c12ec0e817c0b2c4e78692a57becc552e7962ed4c83b4044060b709267f7c19183b4c74603e397d4d9d9bab2c57dd8db99c437fe1e  KernelSU-32548de0179fb1b075c87f5ff19751ea6db12f25.tar.gz
 6c6a063cb400eb4fabd3ea8911fc127cc02fbcd8f5b4e1b5e830c66419d323b81fe8b8f989e4d8568669d5ef23cc37b34bba22489540ab06d6e5e716ef512db5  config-samsung-a50.aarch64
 182be3c596b9cc267ac108d7cf03fc8c328ccc6b36770800e4dcedea8d1bb65e3f5eacf590c2948f58b1418cc60a1670ba77dde8c259e428d158c31b6e1dbaf5  fix-check-lxdialog.patch
+c3024ec5bab940c2792d9dd2d6407c6a099ad1c301de3bea087f166e2d0102d653efd7fe21fd74abbeb289cab89090eb8cbd9abf325dcb8327ae75820358b87c  lz4_missing_label.patch
 "
