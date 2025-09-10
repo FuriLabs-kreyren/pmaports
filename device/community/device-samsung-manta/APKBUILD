@@ -4,7 +4,7 @@
 pkgname=device-samsung-manta
 pkgdesc="Google Nexus 10"
 pkgver=9
-pkgrel=0
+pkgrel=1
 url="https://postmarketos.org"
 license="MIT"
 arch="armv7"
@@ -40,6 +40,10 @@ package() {
 
 	install -Dm644 "$srcdir"/hwclock \
 		-t "$pkgdir"/etc/conf.d/
+
+	# Prevent high CPU usage of gsd-color
+	mkdir -p "$pkgdir"/usr/share/systemd/user/
+	ln -s /dev/null "$pkgdir"/usr/share/systemd/user/org.gnome.SettingsDaemon.Color.service
 }
 
 nonfree_firmware() {
