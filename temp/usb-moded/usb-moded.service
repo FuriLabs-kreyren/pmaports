@@ -1,0 +1,12 @@
+[Unit]
+Description=usb-moded USB gadget controller
+Wants=systemd-udev-settle.service
+Requires=dbus.socket
+After=local-fs.target dbus.socket systemd-udev-settle.service
+Conflicts=shutdown.target
+
+[Service]
+Type=notify
+TimeoutSec=25
+ExecStart=/usr/sbin/usb_moded --systemd --force-syslog
+Restart=always
