@@ -3,21 +3,19 @@
 pkgname=device-xiaomi-elish
 pkgdesc="Xiaomi Mi Pad 5 Pro"
 pkgver=5
-pkgrel=2
+pkgrel=4
 url="https://postmarketos.org"
 license="MIT"
 arch="aarch64"
 options="!check !archcheck"
 depends="
 	alsa-ucm-conf
-	bootmac
 	hexagonrpcd>=0.3.2-r3
 	make-dynpart-mappings
-	mesa-vulkan-freedreno
 	mkbootimg
 	postmarketos-base
-	qbootctl
-	swclock-offset
+	soc-qcom
+	soc-qcom-qbootctl
 "
 makedepends="devicepkg-dev"
 source="
@@ -82,6 +80,7 @@ nonfree_firmware() {
 		firmware-xiaomi-elish-cirrus
 		firmware-xiaomi-elish-hexagonfs
 		firmware-xiaomi-elish-initramfs
+		firmware-xiaomi-elish-ipa
 		firmware-xiaomi-elish-slpi
 		firmware-xiaomi-elish-touchscreen
 		firmware-xiaomi-elish-venus
