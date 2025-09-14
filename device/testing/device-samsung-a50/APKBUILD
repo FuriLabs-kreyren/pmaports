@@ -1,0 +1,30 @@
+# Reference: <https://postmarketos.org/devicepkg>
+pkgname=device-samsung-a50
+pkgdesc="Samsung Galaxy A50"
+pkgver=1
+pkgrel=0
+url="https://postmarketos.org"
+license="MIT"
+arch="aarch64"
+options="!check !archcheck"
+depends="
+	linux-samsung-a50
+	mkbootimg
+	postmarketos-base
+"
+makedepends="devicepkg-dev"
+source="
+	deviceinfo
+"
+
+build() {
+	devicepkg_build $startdir $pkgname
+}
+
+package() {
+	devicepkg_package $startdir $pkgname
+}
+
+sha512sums="
+f31def36594e337ea20d74e09084947fe45d1fdbe6442efbf2cd13dc448ba291a92cc3d9b8182f322b62762a9a51eb8d3db7b92dce203d660153249ea6e593c7  deviceinfo
+"
