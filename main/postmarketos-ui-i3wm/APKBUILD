@@ -1,8 +1,8 @@
 # Reference: https://postmarketos.org/uipkg
 # Maintainer: Achill Gilgenast <achill@achill.org>
 pkgname=postmarketos-ui-i3wm
-pkgver=2
-pkgrel=2
+pkgver=3
+pkgrel=0
 pkgdesc="(X11) Tiling WM (keyboard required)"
 url="https://i3wm.org"
 # riscv64 has very unstable builders
@@ -29,7 +29,7 @@ depends="
 	st-virtual
 	xorg-server
 	"
-subpackages="$pkgname-openrc"
+subpackages="$pkgname-openrc $pkgname-systemd"
 options="!check"
 
 build() {
@@ -56,6 +56,20 @@ openrc() {
 
 	mkdir -p "$subpkgdir"
 }
+
+systemd() {
+	install_if="$pkgname=$pkgver-r$pkgrel systemd"
+	install="$subpkgname.post-install $subpkgname.post-upgrade"
+	depends="
+		networkmanager-systemd
+		systemd-logind
+		tinydm-systemd
+		"
+
+	mkdir -p "$subpkgdir"
+}
+
+
 
 sha512sums="
 5160619693a52a1e5d62008abb0b756efb072368120dc72a0d598083aa291fd50d39abc40465950193782467d6a7f80be9934cd058f81596038336fa07e90206  i3-exec
